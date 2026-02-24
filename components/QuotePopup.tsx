@@ -1,16 +1,18 @@
 
 import React, { useState } from 'react';
-import { X, ExternalLink, RefreshCw, Share2 } from 'lucide-react';
+import { X, RefreshCw, Sparkles, Image as ImageIcon } from 'lucide-react';
 
 interface QuotePopupProps {
   onClose: () => void;
   onOpenFull: () => void;
 }
 
+const EXTENSIONS = ['JPG', 'jpg', 'PNG', 'png', 'jpeg'];
+
 export const QuotePopup: React.FC<QuotePopupProps> = ({ onClose, onOpenFull }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [retry, setRetry] = useState(0);
+  const [extensionIndex, setExtensionIndex] = useState(0);
 
   // --- IMAGE LOGIC (Matches DailyQuotes.tsx) ---
   const getStaticDayOfYear = (date: Date) => {
@@ -25,67 +27,57 @@ export const QuotePopup: React.FC<QuotePopupProps> = ({ onClose, onOpenFull }) =
 
   const getQuoteImageUrl = (date: Date) => {
     const dayOfYear = getStaticDayOfYear(date);
-    const fileName = dayOfYear === 1 ? "1.jpg" : `1-${dayOfYear}.jpg`;
-    return `https://res.cloudinary.com/drlnfmqrh/image/upload/${fileName}?v=2&retry=${retry}`;
+    const dayOfYearStr = String(dayOfYear).padStart(3, '0');
+    
+    const dayOfMonth = date.getDate();
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const monthStr = months[date.getMonth()];
+    
+    const ext = EXTENSIONS[extensionIndex];
+    const fileName = `${dayOfYearStr}.${dayOfMonth}.${monthStr}.${ext}`;
+    
+    return `https://github.com/Damodar29/CPBS-APP-ORIGNAL-PHASE-1/releases/download/1/${fileName}`;
   };
 
   const today = new Date();
   const imageUrl = getQuoteImageUrl(today);
 
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Daily Quote - CPBS',
-          text: 'Check out today\'s spiritual quote!',
-          url: imageUrl
-        });
-      } catch (err) {
-        console.log('Share failed', err);
-      }
-    } else {
-       // Fallback copy
-       try {
-        await navigator.clipboard.writeText(imageUrl);
-        alert("Image URL copied to clipboard");
-       } catch(e) {}
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl transform transition-all animate-in zoom-in-95 slide-in-from-bottom-4 duration-300 flex flex-col max-h-[85vh] border border-slate-200 dark:border-slate-800">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-500">
+      <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] transform transition-all animate-in zoom-in-95 slide-in-from-bottom-8 duration-500 flex flex-col max-h-[80vh] border border-white/20 relative">
         
-        {/* Header */}
-        <div className="bg-gradient-to-r from-saffron-500 to-saffron-600 p-5 flex justify-between items-start relative overflow-hidden">
-           {/* Decorative circles */}
-           <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-8 -mt-8 blur-xl"></div>
-           <div className="absolute bottom-0 left-0 w-16 h-16 bg-black/10 rounded-full -ml-8 -mb-8 blur-lg"></div>
-
-           <div className="relative z-10">
-              <h3 className="text-white font-bold text-xl font-hindi leading-tight drop-shadow-sm">नित्य वाणी</h3>
-              <p className="text-saffron-50 text-xs font-medium opacity-90 mt-1 uppercase tracking-wide">
-                  Quote of the Day • {today.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-              </p>
+        {/* Top Header - Distinguished from Splash */}
+        <div className="bg-slate-50 dark:bg-slate-800/50 p-5 flex justify-between items-center relative overflow-hidden border-b border-slate-100 dark:border-slate-800">
+           <div className="relative z-10 flex items-center gap-3">
+              <div className="w-10 h-10 bg-saffron-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-saffron-600 dark:text-saffron-400">
+                  <Sparkles size={20} className="animate-pulse-slow" />
+              </div>
+              <div>
+                  <h3 className="text-slate-800 dark:text-white font-bold text-lg font-hindi leading-tight">नित्य वाणी</h3>
+                  <p className="text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-widest mt-0.5">
+                      Daily Wisdom • {today.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                  </p>
+              </div>
            </div>
+           
            <button 
               onClick={onClose} 
-              className="relative z-10 text-white/90 hover:text-white bg-black/20 hover:bg-black/30 rounded-full p-1.5 transition-colors backdrop-blur-sm"
+              className="relative z-10 text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full p-2 transition-all active:scale-90"
            >
               <X size={20} />
            </button>
         </div>
 
-        {/* Image Area */}
+        {/* Image Container - Focused Content */}
         <div 
-            className="relative bg-slate-100 dark:bg-slate-950 flex-1 min-h-[300px] flex items-center justify-center overflow-hidden cursor-pointer group"
+            className="relative bg-slate-100 dark:bg-slate-950 flex-1 min-h-[320px] flex items-center justify-center overflow-hidden cursor-pointer group"
             onClick={onOpenFull}
         >
            {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center z-0">
                   <div className="flex flex-col items-center gap-3">
-                      <div className="w-10 h-10 border-4 border-slate-300 border-t-saffron-500 rounded-full animate-spin"></div>
-                      <span className="text-xs text-slate-400 font-medium">Loading Quote...</span>
+                      <div className="w-12 h-12 border-4 border-slate-200 dark:border-slate-800 border-t-saffron-500 rounded-full animate-spin"></div>
+                      <span className="text-xs text-slate-400 font-bold uppercase tracking-tighter">Seeking Vani...</span>
                   </div>
               </div>
            )}
@@ -95,46 +87,53 @@ export const QuotePopup: React.FC<QuotePopupProps> = ({ onClose, onOpenFull }) =
                 <img 
                     src={imageUrl} 
                     alt="Daily Quote" 
-                    className={`w-full h-full object-contain transition-all duration-500 ${isLoading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
+                    className={`w-full h-full object-contain transition-all duration-700 ease-out ${isLoading ? 'opacity-0 scale-105' : 'opacity-100 scale-100'}`}
                     onLoad={() => setIsLoading(false)}
-                    onError={() => { setError(true); setIsLoading(false); }}
+                    onError={() => { 
+                        if (extensionIndex < EXTENSIONS.length - 1) {
+                            setExtensionIndex(prev => prev + 1);
+                        } else {
+                            setError(true); 
+                            setIsLoading(false); 
+                        }
+                    }}
                 />
+                
+                {/* Visual Hint */}
                 {!isLoading && (
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 pointer-events-none">
-                        <span className="bg-black/60 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-md">Tap to view full gallery</span>
+                    <div className="absolute top-4 right-4 z-20">
+                         <div className="bg-black/20 backdrop-blur-md p-1.5 rounded-lg border border-white/10 text-white/80 group-hover:scale-110 transition-transform">
+                             <ImageIcon size={14} />
+                         </div>
+                    </div>
+                )}
+                
+                {!isLoading && (
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent p-6 flex items-end justify-center pointer-events-none animate-in fade-in duration-700">
+                        <span className="text-white text-xs font-bold bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                            Tap to view in Full
+                        </span>
                     </div>
                 )}
               </>
            ) : (
               <div className="flex flex-col items-center justify-center text-slate-400 p-8 text-center">
-                 <p className="text-sm mb-3 font-medium">Unable to load quote</p>
+                 <div className="w-16 h-16 bg-slate-200 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                    <RefreshCw size={24} />
+                 </div>
+                 <p className="text-sm mb-4 font-bold text-slate-500 uppercase tracking-wide">Connection Lost</p>
                  <button 
-                    onClick={(e) => { e.stopPropagation(); setIsLoading(true); setError(false); setRetry(r => r + 1); }} 
-                    className="text-xs bg-slate-200 dark:bg-slate-800 px-4 py-2 rounded-full flex items-center gap-2 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors text-slate-700 dark:text-slate-300 font-bold"
+                    onClick={(e) => { e.stopPropagation(); setIsLoading(true); setError(false); setExtensionIndex(0); }} 
+                    className="text-xs bg-saffron-500 text-white px-6 py-2.5 rounded-xl flex items-center gap-2 hover:bg-saffron-600 transition-all shadow-lg shadow-saffron-500/20 font-bold"
                  >
-                    <RefreshCw size={14} /> Retry
+                    <RefreshCw size={14} /> Retry Now
                  </button>
               </div>
            )}
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-4 bg-white dark:bg-slate-900 flex gap-3 z-10 relative">
-           <button 
-             onClick={handleShare}
-             className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-             title="Share"
-           >
-             <Share2 size={20} />
-           </button>
-           <button 
-             onClick={() => { onClose(); onOpenFull(); }}
-             className="flex-1 py-3 px-4 rounded-xl font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity shadow-lg flex items-center justify-center gap-2 text-sm"
-           >
-             <ExternalLink size={18} /> View Gallery
-           </button>
-        </div>
-
+        {/* Decorative background circle */}
+        <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-saffron-500/5 rounded-full blur-3xl pointer-events-none"></div>
       </div>
     </div>
   );

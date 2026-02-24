@@ -3,37 +3,36 @@ import React from 'react';
 
 export const SplashScreen: React.FC = () => {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-orange-500 via-red-500 to-saffron-600 text-white">
-      
-      {/* Background Animated Particles */}
-      <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-yellow-400/20 rounded-full blur-[100px] animate-float-slow"></div>
-      <div className="absolute bottom-[-20%] right-[-20%] w-[70%] h-[70%] bg-red-700/20 rounded-full blur-[120px] animate-float-slow-reverse"></div>
+    // 2. Added Tailwind classes: 'bg-cover', 'bg-center', and 'bg-no-repeat' to ensure it scales perfectly
+    <div 
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-cover bg-center bg-no-repeat"
+      // 3. Replace the gradient with the actual image URL
+      style={{
+        backgroundImage: `url(/background.png)`
+      }}
+    >
+      {/* Decorative Outer Borders */}
+      <div className="absolute inset-3 border border-[#bc8d31]/40 rounded-sm pointer-events-none"></div>
+      <div className="absolute inset-4 border border-[#bc8d31]/30 rounded-sm pointer-events-none"></div>
 
+      {/* Embedded Styles for custom animations */}
       <style>{`
         @keyframes dash {
           to { stroke-dashoffset: 0; }
         }
-        @keyframes fill-white {
+        @keyframes fill-color {
           from { fill-opacity: 0; }
           to { fill-opacity: 1; }
-        }
-        @keyframes float-slow {
-          0%, 100% { transform: translate(0, 0); }
-          50% { transform: translate(20px, 30px); }
-        }
-        @keyframes float-slow-reverse {
-          0%, 100% { transform: translate(0, 0); }
-          50% { transform: translate(-20px, -20px); }
         }
         .animate-draw {
           stroke-dasharray: 1000;
           stroke-dashoffset: 1000;
-          animation: dash 1.2s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+          animation: dash 1.5s cubic-bezier(0.35, 0, 0.25, 1) forwards;
         }
         .animate-draw-fill {
           stroke-dasharray: 1000;
           stroke-dashoffset: 1000;
-          animation: dash 1.2s cubic-bezier(0.35, 0, 0.25, 1) forwards, fill-white 0.5s ease-out 0.8s forwards;
+          animation: dash 1.5s cubic-bezier(0.35, 0, 0.25, 1) forwards, fill-color 0.8s ease-out 1s forwards;
         }
         .animate-fade-up-delay {
           opacity: 0;
@@ -43,56 +42,64 @@ export const SplashScreen: React.FC = () => {
           opacity: 0;
           animation: fadeInUp 0.8s ease-out 0.8s forwards;
         }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
       `}</style>
 
-      <div className="relative z-10 flex flex-col items-center gap-8">
-         
-         {/* Logo Icon with Stroke Animation */}
-         <div className="relative drop-shadow-2xl">
-             <div className="absolute inset-0 bg-white/20 blur-3xl rounded-full scale-125 animate-pulse-slow"></div>
-             <svg viewBox="0 0 100 200" className="h-32 w-auto relative z-10">
-                {/* U Shape - Outline Only (Transparent Fill) */}
-                <path 
-                    d="M25 10 L 25 90 Q 25 125 50 125 Q 75 125 75 90 L 75 10" 
-                    fill="transparent" 
-                    stroke="white" 
-                    strokeWidth="6" 
-                    strokeLinecap="round" 
-                    className="animate-draw"
-                    style={{ filter: 'drop-shadow(0 0 4px rgba(255,255,255,0.5))' }}
-                />
-                {/* Tulsi Leaf - Outline -> Filled White */}
-                <path 
-                    d="M50 115 Q 20 155 50 195 Q 80 155 50 115" 
-                    fill="white"
-                    fillOpacity="0"
-                    stroke="white"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    className="animate-draw-fill"
-                    style={{ filter: 'drop-shadow(0 0 2px rgba(255,255,255,0.5))' }}
-                />
-             </svg>
-         </div>
-
-         {/* Text Block */}
-         <div className="flex flex-col items-center justify-center text-center">
-             <h1 className="text-5xl font-logo tracking-wide drop-shadow-lg leading-none mb-3 animate-fade-up-delay">
-               Shree Chaitanya
-             </h1>
+      {/* Main Content Container */}
+      <div className="relative z-10 flex flex-col items-center gap-10 w-full px-8">
+          
+         {/* Logo Section */}
+         <div className="relative drop-shadow-xl mb-4">
+             {/* Subtle glow behind the logo to ensure it pops off the busy background */}
+             <div className="absolute inset-0 bg-[#fdfbf7]/50 blur-2xl rounded-full scale-150 animate-pulse-slow"></div>
              
-             <div className="w-20 h-1 bg-white/90 rounded-full mb-3 shadow-sm animate-fade-up-delay-2 origin-left"></div>
-
-             <h2 className="text-sm font-sans font-bold tracking-[0.3em] uppercase drop-shadow-md opacity-90 animate-fade-up-delay-2">
-               Prem Bhakti Sangh
-             </h2>
+             <svg viewBox="0 0 100 220" className="h-36 w-auto relative z-10">
+                <path
+                  d="M30 10v85q0 40 20 40t20-40V10"
+                  fill="transparent"
+                  stroke="#bc8d31"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  className="animate-draw"
+                  style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))" }}
+                />
+                <path
+                  d="M50 135 C28 135, 20 165, 50 200 C80 165, 72 135, 50 135 Z"
+                  fill="#bc8d31" 
+                  fillOpacity="0"
+                  stroke="#bc8d31"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  className="animate-draw-fill"
+                  style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.1))" }}
+                />
+              </svg>
          </div>
 
-         {/* Refined Loading Indicator */}
-         <div className="flex gap-3 mt-10 opacity-80 animate-fade-in-up" style={{ animationDelay: '1s' }}>
-            <div className="w-2.5 h-2.5 bg-white rounded-full animate-bounce" style={{ animationDuration: '1s' }}></div>
-            <div className="w-2.5 h-2.5 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s', animationDuration: '1s' }}></div>
-            <div className="w-2.5 h-2.5 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s', animationDuration: '1s' }}></div>
+         {/* Double-bordered Text Container */}
+         <div className="w-full max-w-sm p-[3px] border border-[#bc8d31]/70 shadow-lg animate-fade-up-delay bg-[#fdfbf7]/10 backdrop-blur-[2px]">
+             <div className="border border-[#bc8d31]/70 py-6 px-4 flex flex-col items-center justify-center text-center">
+                 
+                 <h1 className="text-5xl font-logo tracking-wide text-[#bc8d31] leading-none mb-4">
+                   Shree Chaitanya
+                 </h1>
+                 
+                 <div className="w-24 h-[1.5px] bg-[#bc8d31] mb-4"></div>
+
+                 <h2 className="text-sm font-sans font-semibold tracking-[0.25em] text-[#bc8d31] uppercase">
+                   Prem Bhakti Sangh
+                 </h2>
+             </div>
+         </div>
+
+         {/* Loading dots */}
+         <div className="flex gap-4 mt-8 opacity-0 animate-fade-up-delay-2" style={{ animationDelay: '1.2s' }}>
+            <div className="w-3.5 h-3.5 bg-white border-[2.5px] border-[#bc8d31] rounded-full animate-bounce shadow-md" style={{ animationDuration: '1s' }}></div>
+            <div className="w-3.5 h-3.5 bg-white border-[2.5px] border-[#bc8d31] rounded-full animate-bounce shadow-md" style={{ animationDelay: '0.2s', animationDuration: '1s' }}></div>
+            <div className="w-3.5 h-3.5 bg-white border-[2.5px] border-[#bc8d31] rounded-full animate-bounce shadow-md" style={{ animationDelay: '0.4s', animationDuration: '1s' }}></div>
          </div>
          
       </div>

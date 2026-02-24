@@ -1,7 +1,9 @@
 
 import React, { useMemo } from 'react';
 import { Bhajan, ScriptType } from '../types';
-import { ChevronRight, User } from 'lucide-react';
+import { ChevronRight, Users } from 'lucide-react';
+import { AUTHOR_MAPPINGS } from '../data/authorMappings';
+import { KNOWN_AUTHORS } from '../data/authors';
 
 interface CategoryListProps {
   bhajans: Bhajan[];
@@ -13,20 +15,53 @@ export const CategoryList: React.FC<CategoryListProps> = ({ bhajans, onSelect, s
   
   const groupedData = useMemo(() => {
     const groups: Record<string, Bhajan[]> = {};
-    const miscKey = "Miscellaneous"; // Internal key, displayed differently based on script
-
-    bhajans.forEach(bhajan => {
-      // Group by Devanagari author name as the unique ID
-      const key = bhajan.author || miscKey;
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(bhajan);
+    const miscKey = "Uncategorized"; 
+    
+    // 1. Create a map of all bhajans by Song Number or ID for easy lookup
+    const bhajanMap = new Map<string, Bhajan>();
+    bhajans.forEach(b => {
+        if (b.songNumber) bhajanMap.set(b.songNumber, b);
+        bhajanMap.set(b.id, b); // Fallback to ID
     });
 
-    // Sort authors alphabetically
+    const assignedBhajanIds = new Set<string>();
+
+    // 2. Iterate through manual mappings
+    Object.entries(AUTHOR_MAPPINGS).forEach(([authorKey, songIds]) => {
+        const authorBhajans: Bhajan[] = [];
+        songIds.forEach(id => {
+            const bhajan = bhajanMap.get(id);
+            if (bhajan) {
+                authorBhajans.push(bhajan);
+                assignedBhajanIds.add(bhajan.id);
+                if(bhajan.songNumber) assignedBhajanIds.add(bhajan.songNumber);
+            }
+        });
+
+        if (authorBhajans.length > 0) {
+            groups[authorKey] = authorBhajans;
+        }
+    });
+
+    // 3. Collect Uncategorized
+    const miscBhajans = bhajans.filter(b => {
+       const key = b.songNumber || b.id;
+       return !assignedBhajanIds.has(key) && !assignedBhajanIds.has(b.id);
+    });
+
+    if (miscBhajans.length > 0) {
+        groups[miscKey] = miscBhajans;
+    }
+
+    // 4. Sort Keys: Known Authors first (alphabetical), then others, then Misc at bottom
     const keys = Object.keys(groups).sort((a, b) => {
         if (a === miscKey) return 1;
         if (b === miscKey) return -1;
-        return a.localeCompare(b);
+        
+        // Use Devanagari names for sorting if available
+        const nameA = KNOWN_AUTHORS[a]?.deva || a;
+        const nameB = KNOWN_AUTHORS[b]?.deva || b;
+        return nameA.localeCompare(nameB, 'hi');
     });
 
     return { groups, keys, miscKey };
@@ -38,27 +73,25 @@ export const CategoryList: React.FC<CategoryListProps> = ({ bhajans, onSelect, s
     setExpandedCategory(prev => prev === category ? null : category);
   };
 
-  // Helper to determine what to display for the Group Header based on script
   const getCategoryDisplayName = (key: string) => {
     if (key === groupedData.miscKey) {
-       return script === 'iast' ? 'Miscellaneous' : 'विविध';
+       return script === 'iast' ? 'Uncategorized' : 'विविध / अन्य';
     }
     
-    // Find the first bhajan in this group to get the author translations
-    const representative = groupedData.groups[key][0];
-    if (!representative) return key;
-
-    if (script === 'iast') {
-      return representative.authorIAST || representative.author || key;
-    } else {
-      return representative.author || key;
+    // Look up in KNOWN_AUTHORS
+    if (KNOWN_AUTHORS[key]) {
+        return script === 'iast' ? KNOWN_AUTHORS[key].iast : KNOWN_AUTHORS[key].deva;
     }
+    
+    return key;
   };
 
   return (
-    <div className="pb-24 pt-2">
+    <div className="pb-2 pt-2">
       {groupedData.keys.map((categoryKey, index) => {
         const delayStyle = { animationDelay: `${index * 30}ms` };
+        const count = groupedData.groups[categoryKey].length;
+        
         return (
           <div key={categoryKey} className="mb-2 bg-white dark:bg-slate-800 border-y border-slate-100 dark:border-slate-700 animate-fade-in-up opacity-0 fill-mode-forwards" style={delayStyle}>
             <button
@@ -67,14 +100,14 @@ export const CategoryList: React.FC<CategoryListProps> = ({ bhajans, onSelect, s
             >
               <div className="flex items-center gap-3">
                  <div className="w-8 h-8 rounded-full bg-saffron-100 dark:bg-slate-700 text-saffron-600 dark:text-saffron-400 flex items-center justify-center">
-                   <User size={16} />
+                   <Users size={16} />
                  </div>
                  <div className="text-left">
                     <h3 className="font-bold text-slate-800 dark:text-slate-100 font-hindi">
                       {getCategoryDisplayName(categoryKey)}
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {groupedData.groups[categoryKey].length} {script === 'iast' ? 'Songs' : 'भजन'}
+                      {count} {script === 'iast' ? 'Songs' : 'भजन'}
                     </p>
                  </div>
               </div>
