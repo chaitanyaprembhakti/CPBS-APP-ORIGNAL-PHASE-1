@@ -1,6 +1,7 @@
 """Publish WebP ranges for public CPBS-DAILY release assets. Originals are read-only."""
 import concurrent.futures
 import hashlib
+import os
 import io
 import json
 from pathlib import Path
@@ -77,6 +78,10 @@ def generate(folder):
         old = json.loads(path.read_text())
     rows = {k: v for k, v in old.items() if k in assets and v[0] + ".bin" in known}
     todo = [k for k in assets if k not in rows]
+    if os.getenv("REFRESH_ONE") == "true" and rows:
+        selected = max(rows, key=int)
+        print("Rebuilding public asset", selected, flush=True)
+        todo = [selected] + todo
     failed = []
     print(f"Public images: {len(assets)}, new: {len(todo)}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:

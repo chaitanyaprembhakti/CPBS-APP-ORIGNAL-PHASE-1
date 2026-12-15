@@ -1,8 +1,13 @@
 name: Gallery thumbnails on GitHub Releases
 on:
   workflow_dispatch:
+    inputs:
+      refresh_one:
+        type: boolean
+        default: false
+        description: Rebuild one published photo to verify delivery
   schedule:
-    - cron: '19 */6 * * *'
+    - cron: '19 0 * * *'
 permissions:
   contents: read
 concurrency:
@@ -26,12 +31,13 @@ jobs:
       - name: Generate new public gallery thumbnails
         env:
           GH_TOKEN: ${{ github.token }}
+          REFRESH_ONE: ${{ inputs.refresh_one }}
         run: python .github/scripts/gallery_thumbs.py generate thumbnails
       - id: result
         if: always()
         run: |
           if [ -s thumbnails/thumbs.json ]; then
-            if ls thumbnails/index-*.json >/dev/null 2>&1; then echo 'ready=yes' >> "$GITHUB_OUTPUT"; fi
+            echo 'ready=yes' >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v4
         if: always() && steps.result.outputs.ready == 'yes'
